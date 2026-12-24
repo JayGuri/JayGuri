@@ -1,0 +1,51 @@
+# Rebuilds the README every day and checks its links every Monday.
+# If either fails, GitHub emails the owner and the last good page stays up.
+name: Update README
+
+on:
+  schedule:
+    - cron: "23 1 * * *"
+    - cron: "41 2 * * 1"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency: update-readme
+
+jobs:
+  update:
+    if: github.event.schedule != '41 2 * * 1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node scripts/update.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Save what changed
+        run: |
+          git add README.md assets
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Daily README update"
+          git push
+
+  links:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '41 2 * * 1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node scripts/update.mjs --links
