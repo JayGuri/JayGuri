@@ -334,7 +334,7 @@ My portfolio is this desk in 3D, and you can click nearly everything on it.
 <!-- activity:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JayGuri/JayGuri/main/assets/activity-dark.svg">
-  <img alt="1161 GitHub contributions in the last year, on 91 days. Longest streak 12 days." src="https://raw.githubusercontent.com/JayGuri/JayGuri/main/assets/activity-light.svg" width="100%">
+  <img alt="1163 GitHub contributions in the last year, on 91 days. Longest streak 12 days." src="https://raw.githubusercontent.com/JayGuri/JayGuri/main/assets/activity-light.svg" width="100%">
 </picture>
 
 <details>
