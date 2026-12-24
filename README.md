@@ -199,15 +199,15 @@ Journal of Intelligent Decision Making and Information Science, Vol. 3, No. 18s 
 <!-- activity:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JayGuri/JayGuri/main/assets/activity-dark.svg">
-  <img alt="1154 GitHub contributions in the last year, on 91 days. Longest streak 12 days." src="https://raw.githubusercontent.com/JayGuri/JayGuri/main/assets/activity-light.svg" width="100%">
+  <img alt="1158 GitHub contributions in the last year, on 91 days. Longest streak 12 days." src="https://raw.githubusercontent.com/JayGuri/JayGuri/main/assets/activity-light.svg" width="100%">
 </picture>
 
 **Latest pushes**
 
 | Repository | Pushed |
 | --- | --- |
-| [circulens](https://github.com/JayGuri/circulens) · TypeScript | 24&nbsp;Dec&nbsp;2026 |
 | [Ambrosia](https://github.com/JayGuri/Ambrosia) · Python<br><sub>Flood intelligence for anywhere on Earth: radar flood detection, 7-day forecast, district risk and lifeline access.</sub> | 24&nbsp;Dec&nbsp;2026 |
+| [circulens](https://github.com/JayGuri/circulens) · TypeScript<br><sub>Tracks recycled material from the street bin to the factory that buys it. Every hand-over is weighed, unusual losses are flagged, and each sold batch gets a signed passport anyone can check. FastAPI, React and scikit-learn.</sub> | 24&nbsp;Dec&nbsp;2026 |
 | [guridev](https://github.com/JayGuri/guridev) · JavaScript | 23&nbsp;Dec&nbsp;2026 |
 | [pravas](https://github.com/JayGuri/pravas) · Python<br><sub>Pravas: an AI study-abroad counsellor for the UK, Ireland and Dubai. Grounded answers with sources, explainable lead scoring and a counsellor console. FastAPI, React, MongoDB.</sub> | 23&nbsp;Dec&nbsp;2026 |
 | [SafarnamaAi](https://github.com/JayGuri/SafarnamaAi) · TypeScript<br><sub>Free AI trip planner with a live 3D globe. Get a day-by-day plan with places checked on the map, real weather, routes and a budget added up by code.</sub> | 23&nbsp;Dec&nbsp;2026 |
