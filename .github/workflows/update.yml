@@ -56,9 +56,13 @@ jobs:
           path: ${{ runner.temp }}/page
       - name: Save what changed
         run: |
-          rm -r assets
-          cp "$RUNNER_TEMP/page/README.md" README.md
-          cp -r "$RUNNER_TEMP/page/assets" assets
+          # Plain files only: no links, and no folders git might take for a repository.
+          page="$RUNNER_TEMP/page"
+          odd=$(find "$page" -mindepth 1 ! -type f ! \( -type d -path "$page/assets" \))
+          if [ -n "$odd" ]; then echo "::error::Unexpected in the page: $odd"; exit 1; fi
+          rm -r assets && mkdir assets
+          cp "$page/README.md" README.md
+          cp "$page"/assets/* assets/
           git add -A README.md assets
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
