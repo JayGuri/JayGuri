@@ -16,23 +16,50 @@ permissions:
 concurrency: update-readme
 
 jobs:
-  update:
+  # Runs the portfolio's content.js, so it can only read.
+  build:
     if: github.event.schedule != '41 2 * * 1'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 24
       - run: node scripts/update.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: page
+          path: |
+            README.md
+            assets/
+          if-no-files-found: error
+          retention-days: 1
+
+  # The only job that can write. It runs nothing that was fetched, and takes
+  # only the README and the pictures from the job above.
+  save:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: page
+          path: ${{ runner.temp }}/page
       - name: Save what changed
         run: |
-          git add README.md assets
+          rm -r assets
+          cp "$RUNNER_TEMP/page/README.md" README.md
+          cp -r "$RUNNER_TEMP/page/assets" assets
+          git add -A README.md assets
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -45,6 +72,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 24
