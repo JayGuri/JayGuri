@@ -39,7 +39,8 @@ async function need(url, options) {
 // ── Links ───────────────────────────────────────────────────────────────────
 if (process.argv.includes('--links')) {
   const page = await readFile(new URL('README.md', root), 'utf8');
-  const links = [...new Set(page.match(/https?:\/\/[^\s)"'<>]+/g))];
+  // Not the view counter: opening it would count as a view.
+  const links = [...new Set(page.match(/https?:\/\/[^\s)"'<>]+/g))].filter((url) => !url.includes('komarev.com'));
   // These answer "no" to any script, whether or not the page is there.
   const refuses = [401, 403, 429, 999];
   const results = await Promise.all(links.map(async (url) => {
@@ -94,7 +95,7 @@ async function recentRepos() {
 const [content, days, repos, fontFile] = await Promise.all([
   siteContent(), contributions(), recentRepos(), readFile(new URL('scripts/mona-sans.woff2', root)),
 ]);
-const { PERSON, EXPERIENCE, PROJECTS, ABOUT } = content;
+const { PERSON, EXPERIENCE, PROJECTS, ABOUT, DESK } = content;
 const about = (id) => ABOUT.find((section) => section.id === id);
 if (days.length < 360 || !repos.length || PROJECTS.length < 3) throw new Error('A source came back nearly empty.');
 
@@ -195,17 +196,81 @@ ${tile(40, total, 'contributions in the last year')}${tile(380, active, 'days wi
 <g font-size="15" fill="${t.soft}">${months}</g></svg>`;
 }
 
+// The line under the greeting: each one is typed, held, then deleted.
+const buoy = EXPERIENCE.find((e) => e.id === 'iitb');
+const TYPED = [
+  `${buoy.role} @ ${buoy.org}`, 'Full-stack developer', 'Machine learning, and checking it works',
+  'Photographer', 'Collector of 50+ cubes', 'Building for fun',
+];
+function typing(t) {
+  const [char, size, mid] = [12.6, 21, 260];
+  const steps = []; // [time in ms, line, letters showing]
+  let now = 0;
+  TYPED.forEach((line, i) => {
+    for (let n = 0; n <= line.length; n++, now += 60) steps.push([now, i, n]);
+    now += 1700;
+    for (let n = line.length - 1; n >= 0; n--, now += 25) steps.push([now, i, n]);
+    now += 300;
+  });
+  const animate = (attribute, frames) => {
+    const kept = frames.filter(([, value], k) => !k || value !== frames[k - 1][1]);
+    return `<animate attributeName="${attribute}" calcMode="discrete" dur="${now}ms" repeatCount="indefinite" keyTimes="${kept.map(([at]) => +(at / now).toFixed(5)).join(';')}" values="${kept.map(([, value]) => value).join(';')}"/>`;
+  };
+  const left = (line) => mid - (line.length * char) / 2;
+  const text = (line, extra = '') => `<text x="${left(line).toFixed(1)}" y="29" textLength="${(line.length * char).toFixed(1)}"${extra}>${xml(line)}</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 44" role="img" aria-label="${xml(TYPED.join('. '))}">
+<style>text{font:600 ${size}px ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;fill:${t.accent}}
+.still{display:none}@media (prefers-reduced-motion:reduce){.typed{display:none}.still{display:inline}}</style>
+<g class="still">${text(TYPED[0])}</g><g class="typed">
+${TYPED.map((line, i) => `<clipPath id="c${i}"><rect x="${left(line).toFixed(1)}" width="0" height="44">${animate('width', [[0, 0], ...steps.filter((s) => s[1] === i).map(([at, , n]) => [at, +(n * char).toFixed(1)])])}</rect></clipPath>${text(line, ` clip-path="url(#c${i})"`)}`).join('\n')}
+<rect y="10" width="2.5" height="25" fill="${t.buoy}">${animate('x', steps.map(([at, i, n]) => [at, +(left(TYPED[i]) + n * char + 2).toFixed(1)]))}</rect></g></svg>`;
+}
+
+// A different one each day. Only add a quote you can trace to where it was said.
+const QUOTES = [
+  ['We can only see a short distance ahead, but we can see plenty there that needs to be done.', 'Alan Turing', 'Computing Machinery and Intelligence, 1950'],
+  ['The first principle is that you must not fool yourself, and you are the easiest person to fool.', 'Richard Feynman', 'Cargo Cult Science, 1974'],
+  ['Beware of bugs in the above code; I have only proved it correct, not tried it.', 'Donald Knuth', 'a memo from 1977'],
+  ['Football, bloody hell.', 'Sir Alex Ferguson', 'after the 1999 Champions League final'],
+  ['Program testing can be used to show the presence of bugs, but never to show their absence!', 'Edsger Dijkstra', 'Notes on Structured Programming, 1970'],
+  ['With great power there must also come great responsibility.', 'Stan Lee', 'Amazing Fantasy #15, 1962'],
+  ['The purpose of computing is insight, not numbers.', 'Richard Hamming', 'Numerical Methods for Scientists and Engineers, 1962'],
+  ['For a successful technology, reality must take precedence over public relations, for nature cannot be fooled.', 'Richard Feynman', 'on the Challenger accident, 1986'],
+];
+const [saying, who, where] = QUOTES[Math.floor(Date.now() / 86_400_000) % QUOTES.length];
+function quote(t) {
+  const lines = [''];
+  for (const word of saying.split(' ')) {
+    if (`${lines.at(-1)} ${word}`.length > 52) lines.push(word);
+    else lines[lines.length - 1] = `${lines.at(-1)} ${word}`.trim();
+  }
+  const height = 104 + lines.length * 34;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 ${height}" role="img" aria-label="${xml(`“${saying}” ${who}, ${where}`)}">
+<style>${FONT}</style>
+<rect x=".5" y=".5" width="799" height="${height - 1}" rx="14" fill="${t.surface}" stroke="${t.edge}"/>
+<text x="34" y="98" font-size="110" font-weight="800" fill="${t.buoy}">“</text>
+<g font-size="25" font-weight="600" fill="${t.text}">${lines.map((line, i) => `<text x="104" y="${58 + i * 34}">${xml(line)}</text>`).join('')}</g>
+<text x="104" y="${height - 34}" font-size="17" fill="${t.soft}"><tspan font-weight="700" fill="${t.accent}">${xml(who)}</tspan>, ${xml(where)}</text></svg>`;
+}
+
 const files = new Map();
 for (const [name, theme] of Object.entries(THEMES)) {
   files.set(`banner-${name}.svg`, banner(theme));
   files.set(`activity-${name}.svg`, activity(theme));
+  files.set(`typing-${name}.svg`, typing(theme));
+  files.set(`quote-${name}.svg`, quote(theme));
+}
+
+for (const [name, time] of [['dark', 'night'], ['light', 'day']]) {
+  files.set(`desk-${name}.webp`, Buffer.from(await (await need(`${SITE_REPO}/public/photos/desk/poster-pinned-${time}.webp`)).arrayBuffer()));
 }
 
 // ── Words ───────────────────────────────────────────────────────────────────
-const picture = (name, alt) => `<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="${ASSETS}/${name}-dark.svg">
-  <img alt="${xml(alt)}" src="${ASSETS}/${name}-light.svg" width="100%">
+const picture = (name, alt, { width = '100%', type = 'svg' } = {}) => `<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="${ASSETS}/${name}-dark.${type}">
+  <img alt="${xml(alt)}" src="${ASSETS}/${name}-light.${type}" width="${width}">
 </picture>`;
+const fold = (summary, body) => `<details>\n<summary>${summary}</summary>\n\n${body}\n\n</details>`;
 const bold = (stats) => stats.map((s) => `- **${s.value}** ${s.label}`).join('\n');
 const linkList = (links) => links.map((l) => `[${l.label}](${l.href})`).join(' · ');
 const table = (head, rows) => [head, head.map(() => '---'), ...rows]
@@ -236,31 +301,71 @@ ${linkList(p.links)} · [Write-up](${SITE}/work/${p.id})
 const rows = [];
 for (let i = 0; i < cards.length; i += 2) rows.push(`<tr>\n${cards.slice(i, i + 2).join('\n')}\n</tr>`);
 
-const buoy = EXPERIENCE.find((e) => e.id === 'iitb');
+// Badge colours and Simple Icons names. A tool that is not here still gets a plain badge.
+const LOGOS = {
+  Python: ['3776AB', 'python'], TypeScript: ['3178C6', 'typescript'], JavaScript: ['F7DF1E', 'javascript', 'black'], C: ['5C6BC0', 'c'], 'C++': ['00599C', 'cplusplus'], Java: ['E76F00', 'openjdk'],
+  PyTorch: ['EE4C2C', 'pytorch'], TensorFlow: ['FF6F00', 'tensorflow'], 'scikit-learn': ['F7931E', 'scikitlearn'], Pandas: ['150458', 'pandas'], NumPy: ['013243', 'numpy'], OpenCV: ['5C3EE8', 'opencv'], 'Hugging Face': ['FFD21E', 'huggingface', 'black'],
+  React: ['20232A', 'react', '61DAFB'], 'Next.js': ['000000', 'nextdotjs'], 'Three.js': ['000000', 'threedotjs'], 'Tailwind CSS': ['0E9FBC', 'tailwindcss'], 'Node.js': ['43853D', 'nodedotjs'], FastAPI: ['05998B', 'fastapi'], Strapi: ['4945FF', 'strapi'],
+  Kafka: ['231F20', 'apachekafka'], Flink: ['E6526F', 'apacheflink'], Docker: ['2496ED', 'docker'], 'GitHub Actions': ['2088FF', 'githubactions'], MongoDB: ['3F9C45', 'mongodb'], PostgreSQL: ['4169E1', 'postgresql'], MySQL: ['4479A1', 'mysql'], Redis: ['DC382D', 'redis'],
+  'ESP32-S3': ['E7352C', 'espressif'], Arduino: ['00878F', 'arduino'], SymPy: ['3B5526', 'sympy'],
+  Portfolio: ['156460', 'vercel'], Résumé: ['C2410C'], LinkedIn: ['0A66C2'], ORCID: ['6B9A1F', 'orcid'], Email: ['D14836', 'gmail'],
+};
+const badge = (name, style = 'for-the-badge') => {
+  const [colour, logo, ink = 'white'] = LOGOS[name] ?? ['46535B'];
+  const label = encodeURIComponent(name.replace(/-/g, '--').replace(/_/g, '__'));
+  return `<img alt="${xml(name)}" src="https://img.shields.io/badge/${label}-${colour}?style=${style}${logo ? `&logo=${logo}&logoColor=${ink}` : ''}">`;
+};
+const GROUP_EMOJI = { Languages: '⌨️', 'AI and data': '🧠', 'Web and backend': '🌐', 'Data and infra': '🗄️', Hardware: '📡', 'Formal methods': '📐' };
+
+const [study] = about('profile').education;
+const awards = about('trophies').awards;
+const wins = awards.filter((a) => a.place === 'Winner').map((a) => a.event);
+const chair = EXPERIENCE.find((e) => e.id === 's4ds');
+const story = (heading, meta, line, stats, more, links = '') =>
+  `### ${heading}\n\n${line}${links && `\n\n${links}`}\n\n${fold('What I measured', `<sub>${meta}</sub>\n\n${bold(stats)}\n\n${more}`)}`;
+const credit = ({ credit: c }) => `<a href="${c.href}">${c.by}</a>`;
+
 const blocks = {
   banner: picture('banner', `${PERSON.name}. ${PERSON.question}`),
-  intro: `**${PERSON.role}, in ${PERSON.location}.** ${PERSON.intro}
+  typing: picture('typing', TYPED.join('. '), { width: '520' }),
+  links: [['Portfolio', SITE], ['Résumé', `${SITE}${PERSON.resume}`], ['LinkedIn', PERSON.links.linkedin], ['ORCID', PERSON.links.orcid], ['Email', `mailto:${PERSON.email}`]]
+    .map(([name, href]) => `<a href="${href}">${badge(name)}</a>`).join('\n'),
+  intro: `${PERSON.intro}
 
-${PERSON.openTo}
-
-**[Portfolio](${SITE})** · [Résumé](${SITE}${PERSON.resume}) · [LinkedIn](${PERSON.links.linkedin}) · [ORCID](${PERSON.links.orcid}) · [Email](mailto:${PERSON.email})`,
+- 🎓 **${study.detail}** at ${study.school}, ${PERSON.location}. ${study.meta}, CGPA ${study.cgpa}.
+- 🔬 **${buoy.role} at ${buoy.org}.** ${buoy.summary}
+- 👥 **${chair.role} of ${chair.org}, ${chair.period}.** ${chair.summary}
+- 🏆 **${wins.length} hackathon wins:** ${wins.join(' and ')}.
+- 💼 **${PERSON.openTo}**
+- 💬 **Ask me about** federated learning, LoRa radios, language models that get checked by solvers, running a hackathon, or cubes.`,
   now: about('profile').now.map((n) => `- ${n.what} (${/^[\w-]+(\.[\w-]+)+$/.test(n.where) ? `[${n.where}](https://${n.where})` : n.where})`).join('\n'),
-  research: [
-    `### A flood-warning buoy for glacial lakes\n\n<sub>${buoy.role}, ${buoy.org}. ${buoy.period}.</sub>\n\n${buoy.summary}\n\n${bold(buoy.stats)}\n\n${buoy.status}`,
-    ...PROJECTS.filter(isResearch).map((p) =>
-      `### ${p.name}\n\n<sub>${p.kind}. ${p.period}.</sub>\n\n${p.tagline}\n\n${bold(p.stats)}\n\n${p.note}\n\n${linkList([...p.links, { label: 'Write-up', href: `${SITE}/work/${p.id}` }])}`),
-  ].join('\n\n'),
   projects: `<table>\n${rows.join('\n')}\n</table>${others.map((p) => `\n\n**${p.name}** (${p.kind}, ${p.period}): ${p.tagline} ${linkList(p.links)}`).join('')}`,
-  experience: table(['Role', 'What'], EXPERIENCE.map((e) => [`**${e.role}**<br>${e.org}<br><sub>${e.period}</sub>`, e.summary])),
-  awards: table(['Result', 'Event'], about('trophies').awards.map((a) => [`**${a.place}**`, `${a.event}<br><sub>${a.detail}</sub>`])),
-  toolkit: table(['Area', 'Tools'], about('toolkit').groups.map((g) => [`**${g.name}**`, g.items.join(' · ')])),
+  research: [
+    story('🏔️ A flood-warning buoy for glacial lakes', `${buoy.role}, ${buoy.org}. ${buoy.period}.`, buoy.status, buoy.stats, buoy.summary),
+    ...PROJECTS.filter(isResearch).map((p) => story(`${{ mechanism: '📐 ', hunger: '🧠 ' }[p.id] ?? ''}${p.name}`, `${p.kind}. ${p.period}.`, p.tagline, p.stats, p.note,
+      linkList([...p.links, { label: 'Write-up', href: `${SITE}/work/${p.id}` }]))),
+  ].join('\n\n'),
+  experience: fold(`<b>Where I have worked and what I have led:</b> ${EXPERIENCE.map((e) => e.org).join(', ')}`,
+    table(['Role', 'What'], EXPERIENCE.map((e) => [`**${e.role}**<br>${e.org}<br><sub>${e.period}</sub>`, e.summary]))),
+  awards: fold(`<b>Awards and placings:</b> ${awards.length}, from hackathons, research and running a society`,
+    table(['Result', 'Event'], awards.map((a) => [`**${a.place}**`, `${a.event}<br><sub>${a.detail}</sub>`]))),
+  toolkit: about('toolkit').groups.map((g) => `**${GROUP_EMOJI[g.name] ?? '🔧'} ${g.name}**\n\n<p>\n${g.items.map((name) => badge(name)).join('\n')}\n</p>`).join('\n\n'),
+  desk: `<a href="${SITE}/#desk">${picture('desk', 'My desk in 3D: three monitors, a stack of cubes, a table tennis bat, a camera, a drone and a neon red devil on the wall', { type: 'webp' })}</a>
+
+- 🧊 **Cubes.** Over 50 kinds at home, stacked in towers like the one on the left.
+- 🏓 **The bat.** ${DESK.bat.line}
+- 📷 **${DESK.camera.name}.** ${DESK.camera.facts[0]}
+- 🚁 **${DESK.drone.name}.** ${DESK.drone.line}
+- 🔴 **${DESK.mat.name}.** ${DESK.mat.line} ${DESK.mat.facts[0]}
+- ☕ **${DESK.fuel.name}.** ${DESK.fuel.line}
+
+<sub>Wall photographs: Ronaldo by ${credit(DESK.ronaldo)} and Ramos by ${credit(DESK.ramos)}, both <a href="${DESK.ramos.credit.licenseHref}">${DESK.ramos.credit.license}</a>, cropped.</sub>`,
   activity: `${picture('activity', `${total} GitHub contributions in the last year, on ${active} days. Longest streak ${longest} days.`)}
 
-**Latest pushes**
-
-${table(['Repository', 'Pushed'], repos.map((r) => [
+${fold('<b>What I pushed to last</b>', table(['Repository', 'Pushed'], repos.map((r) => [
     `[${r.name}](${r.html_url})${r.language ? ` · ${r.language}` : ''}${r.description ? `<br><sub>${r.description}</sub>` : ''}`, day(r.pushed_at, { day: 'numeric', month: 'short', year: 'numeric' }).replaceAll(' ', '&nbsp;'),
-  ]))}`,
+  ])))}`,
+  quote: picture('quote', `“${saying}” ${who}, ${where}`),
 };
 
 let page = await readFile(new URL('README.md', root), 'utf8');
