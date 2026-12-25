@@ -361,7 +361,7 @@ My portfolio is this desk in 3D, and you can click nearly everything on it.
 <!-- quote:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JayGuri/JayGuri/main/assets/quote-dark.svg">
-  <img alt="“Football, bloody hell.” Sir Alex Ferguson, after the 1999 Champions League final" src="https://raw.githubusercontent.com/JayGuri/JayGuri/main/assets/quote-light.svg" width="100%">
+  <img alt="“Program testing can be used to show the presence of bugs, but never to show their absence!” Edsger Dijkstra, Notes on Structured Programming, 1970" src="https://raw.githubusercontent.com/JayGuri/JayGuri/main/assets/quote-light.svg" width="100%">
 </picture>
 <!-- quote:end -->
 
