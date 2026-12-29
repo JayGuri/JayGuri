@@ -334,7 +334,7 @@ My portfolio is this desk in 3D, and you can click nearly everything on it.
 <!-- activity:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JayGuri/JayGuri/main/assets/activity-dark.svg">
-  <img alt="1199 GitHub contributions in the last year, on 95 days. Longest streak 13 days." src="https://raw.githubusercontent.com/JayGuri/JayGuri/main/assets/activity-light.svg" width="100%">
+  <img alt="1208 GitHub contributions in the last year, on 96 days. Longest streak 14 days." src="https://raw.githubusercontent.com/JayGuri/JayGuri/main/assets/activity-light.svg" width="100%">
 </picture>
 
 <details>
@@ -361,7 +361,7 @@ My portfolio is this desk in 3D, and you can click nearly everything on it.
 <!-- quote:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JayGuri/JayGuri/main/assets/quote-dark.svg">
-  <img alt="“For a successful technology, reality must take precedence over public relations, for nature cannot be fooled.” Richard Feynman, on the Challenger accident, 1986" src="https://raw.githubusercontent.com/JayGuri/JayGuri/main/assets/quote-light.svg" width="100%">
+  <img alt="“We can only see a short distance ahead, but we can see plenty there that needs to be done.” Alan Turing, Computing Machinery and Intelligence, 1950" src="https://raw.githubusercontent.com/JayGuri/JayGuri/main/assets/quote-light.svg" width="100%">
 </picture>
 <!-- quote:end -->
 
