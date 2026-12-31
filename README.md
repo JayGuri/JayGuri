@@ -361,7 +361,7 @@ My portfolio is this desk in 3D, and you can click nearly everything on it.
 <!-- quote:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JayGuri/JayGuri/main/assets/quote-dark.svg">
-  <img alt="“The first principle is that you must not fool yourself, and you are the easiest person to fool.” Richard Feynman, Cargo Cult Science, 1974" src="https://raw.githubusercontent.com/JayGuri/JayGuri/main/assets/quote-light.svg" width="100%">
+  <img alt="“Beware of bugs in the above code; I have only proved it correct, not tried it.” Donald Knuth, a memo from 1977" src="https://raw.githubusercontent.com/JayGuri/JayGuri/main/assets/quote-light.svg" width="100%">
 </picture>
 <!-- quote:end -->
 
