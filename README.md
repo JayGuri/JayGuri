@@ -334,7 +334,7 @@ My portfolio is this desk in 3D, and you can click nearly everything on it.
 <!-- activity:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JayGuri/JayGuri/main/assets/activity-dark.svg">
-  <img alt="1223 GitHub contributions in the last year, on 97 days. Longest streak 14 days." src="https://raw.githubusercontent.com/JayGuri/JayGuri/main/assets/activity-light.svg" width="100%">
+  <img alt="1268 GitHub contributions in the last year, on 98 days. Longest streak 14 days." src="https://raw.githubusercontent.com/JayGuri/JayGuri/main/assets/activity-light.svg" width="100%">
 </picture>
 
 <details>
@@ -342,8 +342,8 @@ My portfolio is this desk in 3D, and you can click nearly everything on it.
 
 | Repository | Pushed |
 | --- | --- |
-| [cubepalm](https://github.com/JayGuri/cubepalm) · TypeScript<br><sub>Solve a Rubik's Cube with your hands. Hand-sign control, a from-scratch solver, a Mirror Cube and a layer-by-layer Academy, all in the browser.</sub> | 31&nbsp;Dec&nbsp;2026 |
-| [guridev](https://github.com/JayGuri/guridev) · JavaScript | 26&nbsp;Dec&nbsp;2026 |
+| [cubepalm](https://github.com/JayGuri/cubepalm) · TypeScript<br><sub>Solve a Rubik's Cube with your hands. Hand-sign control, a from-scratch solver, a Mirror Cube and a layer-by-layer Academy, all in the browser.</sub> | 2&nbsp;Jan&nbsp;2027 |
+| [guridev](https://github.com/JayGuri/guridev) · JavaScript | 1&nbsp;Jan&nbsp;2027 |
 | [Ambrosia](https://github.com/JayGuri/Ambrosia) · Python<br><sub>Flood intelligence for anywhere on Earth: radar flood detection, 7-day forecast, district risk and lifeline access.</sub> | 25&nbsp;Dec&nbsp;2026 |
 | [circulens](https://github.com/JayGuri/circulens) · TypeScript<br><sub>Tracks recycled material from the street bin to the factory that buys it. Every hand-over is weighed, unusual losses are flagged, and each sold batch gets a signed passport anyone can check. FastAPI, React and scikit-learn.</sub> | 24&nbsp;Dec&nbsp;2026 |
 | [pravas](https://github.com/JayGuri/pravas) · Python<br><sub>Pravas: an AI study-abroad counsellor for the UK, Ireland and Dubai. Grounded answers with sources, explainable lead scoring and a counsellor console. FastAPI, React, MongoDB.</sub> | 23&nbsp;Dec&nbsp;2026 |
@@ -361,7 +361,7 @@ My portfolio is this desk in 3D, and you can click nearly everything on it.
 <!-- quote:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JayGuri/JayGuri/main/assets/quote-dark.svg">
-  <img alt="“Football, bloody hell.” Sir Alex Ferguson, after the 1999 Champions League final" src="https://raw.githubusercontent.com/JayGuri/JayGuri/main/assets/quote-light.svg" width="100%">
+  <img alt="“Program testing can be used to show the presence of bugs, but never to show their absence!” Edsger Dijkstra, Notes on Structured Programming, 1970" src="https://raw.githubusercontent.com/JayGuri/JayGuri/main/assets/quote-light.svg" width="100%">
 </picture>
 <!-- quote:end -->
 
